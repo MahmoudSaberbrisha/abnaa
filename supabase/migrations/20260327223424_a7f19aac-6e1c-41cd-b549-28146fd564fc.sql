@@ -1,0 +1,2 @@
+ALTER TABLE satisfaction_surveys ALTER COLUMN survey_number DROP NOT NULL, ALTER COLUMN title DROP NOT NULL;
+ALTER TABLE satisfaction_surveys ALTER COLUMN survey_number SET DEFAULT 'SRV-' || substr(gen_random_uuid()::text, 1, 8), ALTER COLUMN title SET DEFAULT 'استبيان رضا';

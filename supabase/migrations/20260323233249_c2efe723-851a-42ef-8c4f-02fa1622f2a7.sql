@@ -1,0 +1,1 @@
+ALTER TABLE public.it_project_handovers ADD COLUMN IF NOT EXISTS member_evaluations jsonb DEFAULT '[]'::jsonb;

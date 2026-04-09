@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX idx_meeting_approvals_unique_attendee ON meeting_approvals (meeting_id, attendee_name);

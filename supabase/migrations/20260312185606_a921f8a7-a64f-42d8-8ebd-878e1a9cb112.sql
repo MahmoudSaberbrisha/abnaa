@@ -1,0 +1,1 @@
+ALTER TABLE public.meeting_approvals ADD COLUMN signature_data text DEFAULT NULL;

@@ -1,0 +1,1 @@
+ALTER TABLE public.key_card_returns ADD COLUMN IF NOT EXISTS linked_delivery_id text;

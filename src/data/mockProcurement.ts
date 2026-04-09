@@ -1,0 +1,683 @@
+// بيانات تجريبية لإدارة المشتريات
+
+export type RequisitionStatus = "مسودة" | "بانتظار المراجعة" | "معتمد" | "مرفوض" | "محول لأمر شراء"
+export type RequisitionPriority = "عاجل" | "عادي" | "منخفض"
+export type RequisitionCategory = "تشغيلي" | "أصل رأسمالي"
+export type POStatus = "مسودة" | "صادر" | "مستلم جزئياً" | "مستلم بالكامل" | "ملغي"
+export type ContractStatus = "نشط" | "منتهي" | "قيد التجديد" | "ملغي"
+export type ReceivingStatus = "بانتظار الاستلام" | "مستلم جزئياً" | "مستلم بالكامل" | "مرفوض"
+export type ApprovalStage = "معد" | "مراجع" | "معتمد" | "معتمد نهائي"
+export type NCRStatus = "مفتوح" | "قيد المعالجة" | "مغلق"
+
+export interface Requisition {
+  id: string
+  title: string
+  department: string
+  requester: string
+  items: RequisitionItem[]
+  priority: RequisitionPriority
+  status: RequisitionStatus
+  category: RequisitionCategory
+  justification: string
+  createdAt: string
+  approvalStage: ApprovalStage
+  totalEstimate: number
+  stockAvailable?: boolean
+  attachments?: string[]
+  specifications?: string
+}
+
+export interface RequisitionItem {
+  name: string
+  quantity: number
+  unit: string
+  estimatedPrice: number
+  specifications?: string
+}
+
+export interface RFQQuote {
+  id: string
+  requisitionId: string
+  vendor: string
+  items: RFQQuoteItem[]
+  totalAmount: number
+  deliveryDays: number
+  paymentTerms: string
+  validUntil: string
+  submittedAt: string
+  selected: boolean
+  rating: number
+  notes?: string
+}
+
+export interface RFQQuoteItem {
+  name: string
+  quantity: number
+  unit: string
+  unitPrice: number
+  total: number
+}
+
+export interface SelectionMinutes {
+  id: string
+  requisitionId: string
+  date: string
+  committee: string[]
+  selectedVendor: string
+  justification: string
+  quotes: string[]
+  approvedBy: string
+}
+
+export interface PurchaseOrder {
+  id: string
+  requisitionId: string
+  vendor: string
+  items: POItem[]
+  status: POStatus
+  totalAmount: number
+  createdAt: string
+  expectedDelivery: string
+  actualDelivery?: string
+  paymentTerms: string
+  approvedBy: string
+  deliveryTerms?: string
+  category: RequisitionCategory
+  otdStatus?: "في الموعد" | "متأخر" | "مبكر"
+}
+
+export interface POItem {
+  name: string
+  quantity: number
+  unit: string
+  unitPrice: number
+  total: number
+}
+
+export type ContractType = "عقد توريد سنوي" | "عقد صيانة" | "عقد توريد تقنية" | "عقد خدمات نظافة" | "عقد استشارات" | "عقد تشغيل" | "عقد إيجار" | "أخرى"
+
+export interface PaymentMilestone {
+  id: string
+  description: string
+  percentage: number
+  amount: number
+  dueDate: string
+  status: "بانتظار" | "مستحق" | "مدفوع" | "متأخر"
+  paidDate?: string
+  invoiceNumber?: string
+}
+
+export interface PenaltyClause {
+  id: string
+  condition: string
+  penaltyType: "نسبة" | "مبلغ ثابت"
+  value: number
+  maxCap?: number
+  applied: boolean
+  appliedAmount?: number
+  notes?: string
+}
+
+export interface ContractRenewalRecord {
+  id: string
+  renewalDate: string
+  previousEndDate: string
+  newEndDate: string
+  previousValue: number
+  newValue: number
+  approvedBy: string
+  notes?: string
+}
+
+export interface VendorContract {
+  id: string
+  vendor: string
+  type: ContractType
+  startDate: string
+  endDate: string
+  value: number
+  status: ContractStatus
+  rating: number
+  contactPerson: string
+  phone: string
+  email?: string
+  scope: string
+  paymentSchedule: PaymentMilestone[]
+  penalties: PenaltyClause[]
+  guaranteeAmount: number
+  guaranteeType: "ضمان بنكي" | "شيك مصدق" | "كفالة ائتمانية" | "بدون ضمان"
+  guaranteeExpiry?: string
+  linkedPOs: string[]
+  renewalHistory: ContractRenewalRecord[]
+  paymentTerms?: string
+  autoRenew?: boolean
+  terminationClause?: string
+}
+
+export interface GoodsReceipt {
+  id: string
+  poId: string
+  vendor: string
+  receivedDate: string
+  receivedBy: string
+  status: ReceivingStatus
+  items: ReceiptItem[]
+  invoiceNumber?: string
+  invoiceAmount?: number
+  matchStatus: "مطابق" | "فرق في الكمية" | "فرق في السعر" | "بانتظار الفاتورة"
+  notes?: string
+  qualityChecklist?: QualityCheck[]
+  ncrId?: string
+}
+
+export interface ReceiptItem {
+  name: string
+  orderedQty: number
+  receivedQty: number
+  unit: string
+  condition: "جيد" | "تالف" | "مرفوض"
+  unitPrice?: number
+  invoiceUnitPrice?: number
+}
+
+export interface QualityCheck {
+  item: string
+  passed: boolean
+  notes?: string
+}
+
+export type NCRSeverity = "منخفضة" | "متوسطة" | "عالية" | "حرجة"
+export type NCRCorrectiveAction = "إعادة توريد" | "خصم من الفاتورة" | "استبدال" | "رفض كامل" | "قبول بتحفظ" | "أخرى"
+
+export interface NCR {
+  id: string
+  grnId: string
+  poId: string
+  vendor: string
+  type: "فرق كمية" | "فرق سعر" | "تالف" | "غير مطابق للمواصفات"
+  severity: NCRSeverity
+  description: string
+  status: NCRStatus
+  createdAt: string
+  resolvedAt?: string
+  resolution?: string
+  correctiveAction?: NCRCorrectiveAction
+  assignedTo?: string
+  deadline?: string
+  items: NCRItem[]
+  autoGenerated?: boolean
+}
+
+export interface NCRItem {
+  name: string
+  orderedQty: number
+  receivedQty: number
+  issue: string
+}
+
+export interface ApprovalRecord {
+  id: string
+  requisitionId: string
+  stage: ApprovalStage
+  approver: string
+  action: "موافقة" | "رفض" | "إعادة" | "بانتظار"
+  date: string
+  comments?: string
+  amountLimit?: number
+}
+
+export interface ThreeWayMatch {
+  poId: string
+  grnId: string
+  invoiceNumber: string
+  poAmount: number
+  grnAmount: number
+  invoiceAmount: number
+  qtyMatch: boolean
+  priceMatch: boolean
+  overallStatus: "مطابق" | "فرق بسيط" | "فرق جوهري"
+  variance: number
+  variancePercent: number
+}
+
+// بيانات تجريبية
+export const mockRequisitions: Requisition[] = [
+  {
+    id: "PR-001",
+    title: "طلب مستلزمات مكتبية - الربع الثاني",
+    department: "الشؤون الإدارية",
+    requester: "أحمد محمد العتيبي",
+    priority: "عادي",
+    status: "معتمد",
+    category: "تشغيلي",
+    justification: "تجديد المخزون الربع سنوي للمستلزمات المكتبية",
+    createdAt: "2024-03-15T09:00:00Z",
+    approvalStage: "معتمد نهائي",
+    totalEstimate: 12500,
+    stockAvailable: false,
+    items: [
+      { name: "ورق طباعة A4", quantity: 100, unit: "رزمة", estimatedPrice: 25 },
+      { name: "أقلام حبر", quantity: 200, unit: "قلم", estimatedPrice: 5 },
+      { name: "ملفات بلاستيكية", quantity: 50, unit: "ملف", estimatedPrice: 15 },
+      { name: "حبر طابعة HP", quantity: 10, unit: "خرطوشة", estimatedPrice: 350 },
+    ]
+  },
+  {
+    id: "PR-002",
+    title: "طلب أجهزة حاسب آلي - قسم التقنية",
+    department: "تقنية المعلومات",
+    requester: "خالد سعد الغامدي",
+    priority: "عاجل",
+    status: "بانتظار المراجعة",
+    category: "أصل رأسمالي",
+    justification: "استبدال أجهزة قديمة تجاوزت عمرها الافتراضي 5 سنوات",
+    createdAt: "2024-03-20T10:30:00Z",
+    approvalStage: "مراجع",
+    totalEstimate: 85000,
+    stockAvailable: false,
+    items: [
+      { name: "جهاز كمبيوتر مكتبي Dell", quantity: 5, unit: "جهاز", estimatedPrice: 4500, specifications: "Core i7, 16GB RAM, 512GB SSD" },
+      { name: "شاشة 27 بوصة", quantity: 5, unit: "شاشة", estimatedPrice: 1200 },
+      { name: "لوحة مفاتيح وماوس لاسلكي", quantity: 5, unit: "طقم", estimatedPrice: 250 },
+      { name: "طابعة ليزر ملونة", quantity: 2, unit: "طابعة", estimatedPrice: 3500 },
+    ]
+  },
+  {
+    id: "PR-003",
+    title: "مواد صيانة المباني - المبنى الرئيسي",
+    department: "إدارة المرافق",
+    requester: "سلطان عبدالله القحطاني",
+    priority: "عاجل",
+    status: "محول لأمر شراء",
+    category: "تشغيلي",
+    justification: "مواد صيانة ضرورية لإصلاح أعطال المبنى الرئيسي",
+    createdAt: "2024-03-10T08:00:00Z",
+    approvalStage: "معتمد نهائي",
+    totalEstimate: 35000,
+    stockAvailable: false,
+    items: [
+      { name: "دهان داخلي أبيض", quantity: 20, unit: "جالون", estimatedPrice: 120 },
+      { name: "سيراميك أرضيات", quantity: 100, unit: "متر مربع", estimatedPrice: 85 },
+      { name: "مواد سباكة متنوعة", quantity: 1, unit: "مجموعة", estimatedPrice: 5000 },
+      { name: "كابلات كهربائية", quantity: 500, unit: "متر", estimatedPrice: 12 },
+    ]
+  },
+  {
+    id: "PR-004",
+    title: "أثاث مكتبي - المبنى الجديد",
+    department: "الشؤون الإدارية",
+    requester: "فهد ناصر الدوسري",
+    priority: "عادي",
+    status: "مسودة",
+    category: "أصل رأسمالي",
+    justification: "تأثيث مكاتب الموظفين في المبنى الجديد",
+    createdAt: "2024-03-25T11:00:00Z",
+    approvalStage: "معد",
+    totalEstimate: 150000,
+    stockAvailable: false,
+    items: [
+      { name: "مكتب موظف", quantity: 20, unit: "مكتب", estimatedPrice: 2500 },
+      { name: "كرسي مكتبي دوار", quantity: 20, unit: "كرسي", estimatedPrice: 1800 },
+      { name: "خزانة ملفات", quantity: 10, unit: "خزانة", estimatedPrice: 1500 },
+      { name: "طاولة اجتماعات 12 شخص", quantity: 2, unit: "طاولة", estimatedPrice: 8000 },
+    ]
+  },
+  {
+    id: "PR-005",
+    title: "مستلزمات النظافة والتعقيم",
+    department: "الخدمات المساندة",
+    requester: "محمد علي الشهري",
+    priority: "عادي",
+    status: "بانتظار المراجعة",
+    category: "تشغيلي",
+    justification: "إعادة تعبئة مخزون مواد النظافة الشهري",
+    createdAt: "2024-03-22T14:00:00Z",
+    approvalStage: "مراجع",
+    totalEstimate: 8500,
+    stockAvailable: true,
+    items: [
+      { name: "معقم أيدي", quantity: 50, unit: "عبوة", estimatedPrice: 25 },
+      { name: "منظف أرضيات", quantity: 30, unit: "جالون", estimatedPrice: 45 },
+      { name: "أكياس نفايات كبيرة", quantity: 100, unit: "كيس", estimatedPrice: 3 },
+      { name: "مناشف ورقية", quantity: 200, unit: "رول", estimatedPrice: 12 },
+    ]
+  },
+]
+
+export const mockRFQQuotes: RFQQuote[] = [
+  {
+    id: "RFQ-001-A", requisitionId: "PR-001", vendor: "مؤسسة الإمداد للتوريدات",
+    totalAmount: 11800, deliveryDays: 7, paymentTerms: "30 يوم", validUntil: "2024-04-15", submittedAt: "2024-03-16T10:00:00Z", selected: true, rating: 4.2,
+    items: [
+      { name: "ورق طباعة A4", quantity: 100, unit: "رزمة", unitPrice: 22, total: 2200 },
+      { name: "أقلام حبر", quantity: 200, unit: "قلم", unitPrice: 4.5, total: 900 },
+      { name: "ملفات بلاستيكية", quantity: 50, unit: "ملف", unitPrice: 12, total: 600 },
+      { name: "حبر طابعة HP", quantity: 10, unit: "خرطوشة", unitPrice: 310, total: 3100 },
+    ]
+  },
+  {
+    id: "RFQ-001-B", requisitionId: "PR-001", vendor: "شركة التموين السعودية",
+    totalAmount: 13200, deliveryDays: 10, paymentTerms: "45 يوم", validUntil: "2024-04-15", submittedAt: "2024-03-16T14:00:00Z", selected: false, rating: 3.8,
+    items: [
+      { name: "ورق طباعة A4", quantity: 100, unit: "رزمة", unitPrice: 25, total: 2500 },
+      { name: "أقلام حبر", quantity: 200, unit: "قلم", unitPrice: 5.5, total: 1100 },
+      { name: "ملفات بلاستيكية", quantity: 50, unit: "ملف", unitPrice: 14, total: 700 },
+      { name: "حبر طابعة HP", quantity: 10, unit: "خرطوشة", unitPrice: 340, total: 3400 },
+    ]
+  },
+  {
+    id: "RFQ-001-C", requisitionId: "PR-001", vendor: "مؤسسة الأوائل التجارية",
+    totalAmount: 12100, deliveryDays: 5, paymentTerms: "فوري", validUntil: "2024-04-10", submittedAt: "2024-03-17T09:00:00Z", selected: false, rating: 4.0,
+    items: [
+      { name: "ورق طباعة A4", quantity: 100, unit: "رزمة", unitPrice: 23, total: 2300 },
+      { name: "أقلام حبر", quantity: 200, unit: "قلم", unitPrice: 5, total: 1000 },
+      { name: "ملفات بلاستيكية", quantity: 50, unit: "ملف", unitPrice: 13, total: 650 },
+      { name: "حبر طابعة HP", quantity: 10, unit: "خرطوشة", unitPrice: 315, total: 3150 },
+    ]
+  },
+  {
+    id: "RFQ-003-A", requisitionId: "PR-003", vendor: "شركة البناء المتطور",
+    totalAmount: 32500, deliveryDays: 7, paymentTerms: "15 يوم", validUntil: "2024-03-25", submittedAt: "2024-03-11T10:00:00Z", selected: true, rating: 3.8,
+    items: [
+      { name: "دهان داخلي أبيض", quantity: 20, unit: "جالون", unitPrice: 110, total: 2200 },
+      { name: "سيراميك أرضيات", quantity: 100, unit: "متر مربع", unitPrice: 80, total: 8000 },
+      { name: "مواد سباكة متنوعة", quantity: 1, unit: "مجموعة", unitPrice: 4800, total: 4800 },
+      { name: "كابلات كهربائية", quantity: 500, unit: "متر", unitPrice: 11, total: 5500 },
+    ]
+  },
+  {
+    id: "RFQ-003-B", requisitionId: "PR-003", vendor: "مؤسسة الإعمار",
+    totalAmount: 34800, deliveryDays: 14, paymentTerms: "30 يوم", validUntil: "2024-03-30", submittedAt: "2024-03-11T14:00:00Z", selected: false, rating: 3.5,
+    items: [
+      { name: "دهان داخلي أبيض", quantity: 20, unit: "جالون", unitPrice: 125, total: 2500 },
+      { name: "سيراميك أرضيات", quantity: 100, unit: "متر مربع", unitPrice: 90, total: 9000 },
+      { name: "مواد سباكة متنوعة", quantity: 1, unit: "مجموعة", unitPrice: 5200, total: 5200 },
+      { name: "كابلات كهربائية", quantity: 500, unit: "متر", unitPrice: 12, total: 6000 },
+    ]
+  },
+  {
+    id: "RFQ-003-C", requisitionId: "PR-003", vendor: "شركة المقاولات العامة",
+    totalAmount: 36200, deliveryDays: 10, paymentTerms: "30 يوم", validUntil: "2024-03-28", submittedAt: "2024-03-12T09:00:00Z", selected: false, rating: 3.2,
+    items: [
+      { name: "دهان داخلي أبيض", quantity: 20, unit: "جالون", unitPrice: 130, total: 2600 },
+      { name: "سيراميك أرضيات", quantity: 100, unit: "متر مربع", unitPrice: 95, total: 9500 },
+      { name: "مواد سباكة متنوعة", quantity: 1, unit: "مجموعة", unitPrice: 5000, total: 5000 },
+      { name: "كابلات كهربائية", quantity: 500, unit: "متر", unitPrice: 13, total: 6500 },
+    ]
+  },
+]
+
+export const mockSelectionMinutes: SelectionMinutes[] = [
+  {
+    id: "SM-001", requisitionId: "PR-001", date: "2024-03-17",
+    committee: ["سعد محمد الحربي", "عبدالرحمن المدير العام", "أحمد المشتريات"],
+    selectedVendor: "مؤسسة الإمداد للتوريدات",
+    justification: "أقل سعر مع أفضل تقييم ومدة توريد مناسبة",
+    quotes: ["RFQ-001-A", "RFQ-001-B", "RFQ-001-C"],
+    approvedBy: "سعد محمد الحربي"
+  },
+  {
+    id: "SM-002", requisitionId: "PR-003", date: "2024-03-12",
+    committee: ["سعد محمد الحربي", "سلطان القحطاني", "ماجد المرافق"],
+    selectedVendor: "شركة البناء المتطور",
+    justification: "أقل سعر وأسرع توريد مع سجل أداء جيد",
+    quotes: ["RFQ-003-A", "RFQ-003-B", "RFQ-003-C"],
+    approvedBy: "عبدالرحمن المدير العام"
+  },
+]
+
+export const mockPurchaseOrders: PurchaseOrder[] = [
+  {
+    id: "PO-001", requisitionId: "PR-001", vendor: "مؤسسة الإمداد للتوريدات",
+    status: "مستلم بالكامل", totalAmount: 11800, createdAt: "2024-03-17T09:00:00Z",
+    expectedDelivery: "2024-03-24T09:00:00Z", actualDelivery: "2024-03-23T10:00:00Z",
+    paymentTerms: "30 يوم من الاستلام", approvedBy: "سعد محمد الحربي",
+    deliveryTerms: "التسليم في مقر المستودع الرئيسي", category: "تشغيلي", otdStatus: "مبكر",
+    items: [
+      { name: "ورق طباعة A4", quantity: 100, unit: "رزمة", unitPrice: 22, total: 2200 },
+      { name: "أقلام حبر", quantity: 200, unit: "قلم", unitPrice: 4.5, total: 900 },
+      { name: "ملفات بلاستيكية", quantity: 50, unit: "ملف", unitPrice: 12, total: 600 },
+      { name: "حبر طابعة HP", quantity: 10, unit: "خرطوشة", unitPrice: 310, total: 3100 },
+    ]
+  },
+  {
+    id: "PO-002", requisitionId: "PR-003", vendor: "شركة البناء المتطور",
+    status: "مستلم جزئياً", totalAmount: 32500, createdAt: "2024-03-12T10:00:00Z",
+    expectedDelivery: "2024-03-19T10:00:00Z", actualDelivery: "2024-03-18T14:00:00Z",
+    paymentTerms: "15 يوم من الاستلام", approvedBy: "عبدالرحمن خالد الشمري",
+    deliveryTerms: "التسليم على دفعات حسب التوفر", category: "تشغيلي", otdStatus: "مبكر",
+    items: [
+      { name: "دهان داخلي أبيض", quantity: 20, unit: "جالون", unitPrice: 110, total: 2200 },
+      { name: "سيراميك أرضيات", quantity: 100, unit: "متر مربع", unitPrice: 80, total: 8000 },
+      { name: "مواد سباكة متنوعة", quantity: 1, unit: "مجموعة", unitPrice: 4800, total: 4800 },
+      { name: "كابلات كهربائية", quantity: 500, unit: "متر", unitPrice: 11, total: 5500 },
+    ]
+  },
+  {
+    id: "PO-003", requisitionId: "PR-002", vendor: "شركة التقنية المتقدمة",
+    status: "صادر", totalAmount: 78500, createdAt: "2024-03-25T08:00:00Z",
+    expectedDelivery: "2024-04-05T08:00:00Z",
+    paymentTerms: "45 يوم من الاستلام", approvedBy: "سعد محمد الحربي",
+    deliveryTerms: "التسليم دفعة واحدة مع التركيب", category: "أصل رأسمالي", otdStatus: "في الموعد",
+    items: [
+      { name: "جهاز كمبيوتر مكتبي Dell", quantity: 5, unit: "جهاز", unitPrice: 4200, total: 21000 },
+      { name: "شاشة 27 بوصة", quantity: 5, unit: "شاشة", unitPrice: 1100, total: 5500 },
+      { name: "لوحة مفاتيح وماوس لاسلكي", quantity: 5, unit: "طقم", unitPrice: 200, total: 1000 },
+      { name: "طابعة ليزر ملونة", quantity: 2, unit: "طابعة", unitPrice: 3200, total: 6400 },
+    ]
+  },
+]
+
+export const mockContracts: VendorContract[] = [
+  {
+    id: "CON-001", vendor: "مؤسسة الإمداد للتوريدات", type: "عقد توريد سنوي", startDate: "2024-01-01", endDate: "2024-12-31", value: 250000, status: "نشط", rating: 4.2, contactPerson: "عبدالله سالم", phone: "0551234567", email: "a.salem@imdad.sa", scope: "توريد مستلزمات مكتبية ومواد تشغيلية شاملة الأوراق والأحبار والملفات واللوازم المكتبية المتنوعة",
+    guaranteeAmount: 25000, guaranteeType: "ضمان بنكي", guaranteeExpiry: "2025-03-31", autoRenew: true, paymentTerms: "30 يوم من تاريخ الفاتورة",
+    terminationClause: "يحق لأي طرف إنهاء العقد بإشعار كتابي قبل 60 يوماً",
+    linkedPOs: ["PO-001"],
+    paymentSchedule: [
+      { id: "PM-001", description: "دفعة ربع أول", percentage: 25, amount: 62500, dueDate: "2024-03-31", status: "مدفوع", paidDate: "2024-03-28", invoiceNumber: "INV-Q1-001" },
+      { id: "PM-002", description: "دفعة ربع ثاني", percentage: 25, amount: 62500, dueDate: "2024-06-30", status: "مدفوع", paidDate: "2024-06-25", invoiceNumber: "INV-Q2-001" },
+      { id: "PM-003", description: "دفعة ربع ثالث", percentage: 25, amount: 62500, dueDate: "2024-09-30", status: "مستحق" },
+      { id: "PM-004", description: "دفعة ربع رابع", percentage: 25, amount: 62500, dueDate: "2024-12-31", status: "بانتظار" },
+    ],
+    penalties: [
+      { id: "PEN-001", condition: "تأخير التوريد عن الموعد المحدد", penaltyType: "نسبة", value: 1, maxCap: 10, applied: false, notes: "1% عن كل أسبوع تأخير بحد أقصى 10%" },
+      { id: "PEN-002", condition: "عدم مطابقة المواصفات", penaltyType: "مبلغ ثابت", value: 5000, applied: false },
+    ],
+    renewalHistory: [
+      { id: "RN-001", renewalDate: "2023-12-15", previousEndDate: "2023-12-31", newEndDate: "2024-12-31", previousValue: 230000, newValue: 250000, approvedBy: "سعد الحربي", notes: "تجديد مع زيادة 8.7%" },
+    ],
+  },
+  {
+    id: "CON-002", vendor: "شركة البناء المتطور", type: "عقد صيانة", startDate: "2024-02-01", endDate: "2025-01-31", value: 450000, status: "نشط", rating: 3.8, contactPerson: "ماجد العمري", phone: "0559876543", email: "m.omari@build.sa", scope: "أعمال صيانة المباني والمرافق شاملة الصيانة الكهربائية والسباكة والتكييف والدهانات",
+    guaranteeAmount: 45000, guaranteeType: "ضمان بنكي", guaranteeExpiry: "2025-04-30", autoRenew: false, paymentTerms: "شهري بعد إنجاز الأعمال",
+    terminationClause: "يحق للطرف الأول إنهاء العقد فوراً في حال الإخلال الجوهري",
+    linkedPOs: ["PO-002"],
+    paymentSchedule: [
+      { id: "PM-005", description: "دفعة مقدمة (20%)", percentage: 20, amount: 90000, dueDate: "2024-02-15", status: "مدفوع", paidDate: "2024-02-14", invoiceNumber: "INV-BLD-001" },
+      { id: "PM-006", description: "دفعة منتصف العقد (40%)", percentage: 40, amount: 180000, dueDate: "2024-07-31", status: "مستحق" },
+      { id: "PM-007", description: "دفعة نهائية (40%)", percentage: 40, amount: 180000, dueDate: "2025-01-31", status: "بانتظار" },
+    ],
+    penalties: [
+      { id: "PEN-003", condition: "تأخير إنجاز أعمال الصيانة الطارئة أكثر من 24 ساعة", penaltyType: "مبلغ ثابت", value: 2000, applied: true, appliedAmount: 4000, notes: "تم تطبيقها مرتين" },
+      { id: "PEN-004", condition: "تأخير تقديم التقارير الشهرية", penaltyType: "مبلغ ثابت", value: 1000, applied: false },
+      { id: "PEN-005", condition: "عدم توفير العمالة الكافية", penaltyType: "نسبة", value: 2, maxCap: 15, applied: false },
+    ],
+    renewalHistory: [],
+  },
+  {
+    id: "CON-003", vendor: "شركة التقنية المتقدمة", type: "عقد توريد تقنية", startDate: "2023-06-01", endDate: "2024-05-31", value: 350000, status: "قيد التجديد", rating: 4.5, contactPerson: "فيصل الحمدان", phone: "0553456789", email: "f.hamdan@advtech.sa", scope: "توريد وصيانة أجهزة الحاسب والشبكات وخدمات الدعم الفني",
+    guaranteeAmount: 35000, guaranteeType: "شيك مصدق", autoRenew: true, paymentTerms: "45 يوم",
+    linkedPOs: ["PO-003"],
+    paymentSchedule: [
+      { id: "PM-008", description: "دفعة عند التوريد (50%)", percentage: 50, amount: 175000, dueDate: "2023-07-15", status: "مدفوع", paidDate: "2023-07-10", invoiceNumber: "INV-TECH-001" },
+      { id: "PM-009", description: "دفعة عند التركيب (30%)", percentage: 30, amount: 105000, dueDate: "2023-08-30", status: "مدفوع", paidDate: "2023-09-02", invoiceNumber: "INV-TECH-002" },
+      { id: "PM-010", description: "دفعة ضمان (20%)", percentage: 20, amount: 70000, dueDate: "2024-05-31", status: "مستحق" },
+    ],
+    penalties: [
+      { id: "PEN-006", condition: "تأخير التوريد", penaltyType: "نسبة", value: 1.5, maxCap: 10, applied: false },
+    ],
+    renewalHistory: [
+      { id: "RN-002", renewalDate: "2023-05-20", previousEndDate: "2023-05-31", newEndDate: "2024-05-31", previousValue: 320000, newValue: 350000, approvedBy: "عبدالرحمن الشمري" },
+    ],
+  },
+  {
+    id: "CON-004", vendor: "شركة النظافة المتكاملة", type: "عقد خدمات نظافة", startDate: "2024-01-01", endDate: "2024-12-31", value: 180000, status: "نشط", rating: 3.5, contactPerson: "يوسف المالكي", phone: "0557654321", email: "y.malki@clean.sa", scope: "خدمات النظافة والتعقيم للمباني شاملة النظافة اليومية والتعقيم الدوري وتوفير العمالة والمواد",
+    guaranteeAmount: 18000, guaranteeType: "كفالة ائتمانية", autoRenew: true, paymentTerms: "شهري",
+    linkedPOs: [],
+    paymentSchedule: [
+      { id: "PM-011", description: "دفعة شهر يناير", percentage: 8.33, amount: 15000, dueDate: "2024-01-31", status: "مدفوع", paidDate: "2024-02-05", invoiceNumber: "INV-CLN-01" },
+      { id: "PM-012", description: "دفعة شهر فبراير", percentage: 8.33, amount: 15000, dueDate: "2024-02-29", status: "مدفوع", paidDate: "2024-03-03", invoiceNumber: "INV-CLN-02" },
+      { id: "PM-013", description: "دفعة شهر مارس", percentage: 8.33, amount: 15000, dueDate: "2024-03-31", status: "متأخر" },
+      { id: "PM-014", description: "دفعة شهر أبريل", percentage: 8.33, amount: 15000, dueDate: "2024-04-30", status: "بانتظار" },
+    ],
+    penalties: [
+      { id: "PEN-007", condition: "نقص العمالة المطلوبة", penaltyType: "مبلغ ثابت", value: 3000, applied: true, appliedAmount: 3000, notes: "تم تطبيقها مرة واحدة" },
+      { id: "PEN-008", condition: "عدم الالتزام بالجدول الزمني", penaltyType: "نسبة", value: 0.5, maxCap: 5, applied: false },
+    ],
+    renewalHistory: [],
+  },
+]
+
+export const mockGoodsReceipts: GoodsReceipt[] = [
+  {
+    id: "GRN-001", poId: "PO-001", vendor: "مؤسسة الإمداد للتوريدات",
+    receivedDate: "2024-03-23T10:00:00Z", receivedBy: "عبدالرحمن الزهراني",
+    status: "مستلم بالكامل", invoiceNumber: "INV-2024-0456", invoiceAmount: 11800, matchStatus: "مطابق",
+    qualityChecklist: [
+      { item: "فحص الكميات", passed: true }, { item: "فحص جودة المواد", passed: true },
+      { item: "مطابقة المواصفات", passed: true }, { item: "سلامة التغليف", passed: true },
+    ],
+    items: [
+      { name: "ورق طباعة A4", orderedQty: 100, receivedQty: 100, unit: "رزمة", condition: "جيد", unitPrice: 22, invoiceUnitPrice: 22 },
+      { name: "أقلام حبر", orderedQty: 200, receivedQty: 200, unit: "قلم", condition: "جيد", unitPrice: 4.5, invoiceUnitPrice: 4.5 },
+      { name: "ملفات بلاستيكية", orderedQty: 50, receivedQty: 50, unit: "ملف", condition: "جيد", unitPrice: 12, invoiceUnitPrice: 12 },
+      { name: "حبر طابعة HP", orderedQty: 10, receivedQty: 10, unit: "خرطوشة", condition: "جيد", unitPrice: 310, invoiceUnitPrice: 310 },
+    ]
+  },
+  {
+    id: "GRN-002", poId: "PO-002", vendor: "شركة البناء المتطور",
+    receivedDate: "2024-03-18T14:00:00Z", receivedBy: "سلطان عبدالله القحطاني",
+    status: "مستلم جزئياً", invoiceNumber: "INV-2024-0789", invoiceAmount: 15000,
+    matchStatus: "فرق في الكمية", ncrId: "NCR-001",
+    notes: "لم يتم توريد السيراميك بالكامل - 60 متر مربع فقط من أصل 100",
+    qualityChecklist: [
+      { item: "فحص الكميات", passed: false, notes: "نقص في السيراميك" },
+      { item: "فحص جودة المواد", passed: true }, { item: "سلامة التغليف", passed: true },
+    ],
+    items: [
+      { name: "دهان داخلي أبيض", orderedQty: 20, receivedQty: 20, unit: "جالون", condition: "جيد", unitPrice: 110, invoiceUnitPrice: 110 },
+      { name: "سيراميك أرضيات", orderedQty: 100, receivedQty: 60, unit: "متر مربع", condition: "جيد", unitPrice: 80, invoiceUnitPrice: 80 },
+      { name: "مواد سباكة متنوعة", orderedQty: 1, receivedQty: 1, unit: "مجموعة", condition: "جيد", unitPrice: 4800, invoiceUnitPrice: 4800 },
+      { name: "كابلات كهربائية", orderedQty: 500, receivedQty: 500, unit: "متر", condition: "جيد", unitPrice: 11, invoiceUnitPrice: 11 },
+    ]
+  },
+  {
+    id: "GRN-003", poId: "PO-003", vendor: "شركة التقنية المتقدمة",
+    receivedDate: "", receivedBy: "", status: "بانتظار الاستلام", matchStatus: "بانتظار الفاتورة",
+    items: [
+      { name: "جهاز كمبيوتر مكتبي Dell", orderedQty: 5, receivedQty: 0, unit: "جهاز", condition: "جيد", unitPrice: 4200 },
+      { name: "شاشة 27 بوصة", orderedQty: 5, receivedQty: 0, unit: "شاشة", condition: "جيد", unitPrice: 1100 },
+    ]
+  },
+]
+
+export const mockNCRs: NCR[] = [
+  {
+    id: "NCR-001", grnId: "GRN-002", poId: "PO-002", vendor: "شركة البناء المتطور",
+    type: "فرق كمية", severity: "عالية", description: "نقص في كمية السيراميك المورد - 60 من أصل 100 متر مربع",
+    status: "قيد المعالجة", createdAt: "2024-03-18T15:00:00Z",
+    correctiveAction: "إعادة توريد", assignedTo: "ماجد العمري", deadline: "2024-03-25",
+    items: [{ name: "سيراميك أرضيات", orderedQty: 100, receivedQty: 60, issue: "نقص 40 متر مربع - المورد يعد بتوريد الباقي خلال أسبوع" }]
+  },
+]
+
+export const mockApprovals: ApprovalRecord[] = [
+  { id: "APR-001", requisitionId: "PR-001", stage: "معد", approver: "أحمد محمد العتيبي", action: "موافقة", date: "2024-03-15T09:00:00Z", amountLimit: 50000 },
+  { id: "APR-002", requisitionId: "PR-001", stage: "مراجع", approver: "سلطان الدوسري", action: "موافقة", date: "2024-03-15T14:00:00Z", comments: "مراجعة تمت بنجاح", amountLimit: 100000 },
+  { id: "APR-003", requisitionId: "PR-001", stage: "معتمد", approver: "سعد محمد الحربي", action: "موافقة", date: "2024-03-16T09:30:00Z", amountLimit: 250000 },
+  { id: "APR-004", requisitionId: "PR-001", stage: "معتمد نهائي", approver: "عبدالرحمن المدير العام", action: "موافقة", date: "2024-03-16T15:00:00Z", amountLimit: 999999999 },
+  { id: "APR-005", requisitionId: "PR-002", stage: "معد", approver: "خالد سعد الغامدي", action: "موافقة", date: "2024-03-20T10:30:00Z", amountLimit: 50000 },
+  { id: "APR-006", requisitionId: "PR-002", stage: "مراجع", approver: "فهد التقنية", action: "بانتظار", date: "2024-03-21T08:00:00Z", amountLimit: 100000 },
+  { id: "APR-007", requisitionId: "PR-003", stage: "معد", approver: "سلطان عبدالله القحطاني", action: "موافقة", date: "2024-03-10T08:00:00Z", amountLimit: 50000 },
+  { id: "APR-008", requisitionId: "PR-003", stage: "مراجع", approver: "ماجد المرافق", action: "موافقة", date: "2024-03-10T13:00:00Z", amountLimit: 100000 },
+  { id: "APR-009", requisitionId: "PR-003", stage: "معتمد", approver: "سعد محمد الحربي", action: "موافقة", date: "2024-03-11T09:00:00Z", amountLimit: 250000 },
+  { id: "APR-010", requisitionId: "PR-003", stage: "معتمد نهائي", approver: "عبدالرحمن المدير العام", action: "موافقة", date: "2024-03-11T14:00:00Z", amountLimit: 999999999 },
+  { id: "APR-011", requisitionId: "PR-005", stage: "معد", approver: "محمد علي الشهري", action: "موافقة", date: "2024-03-22T14:00:00Z", amountLimit: 50000 },
+  { id: "APR-012", requisitionId: "PR-005", stage: "مراجع", approver: "أحمد الخدمات", action: "بانتظار", date: "2024-03-23T08:00:00Z", amountLimit: 100000 },
+]
+
+export const mockThreeWayMatches: ThreeWayMatch[] = [
+  {
+    poId: "PO-001", grnId: "GRN-001", invoiceNumber: "INV-2024-0456",
+    poAmount: 11800, grnAmount: 11800, invoiceAmount: 11800,
+    qtyMatch: true, priceMatch: true, overallStatus: "مطابق", variance: 0, variancePercent: 0
+  },
+  {
+    poId: "PO-002", grnId: "GRN-002", invoiceNumber: "INV-2024-0789",
+    poAmount: 32500, grnAmount: 17500, invoiceAmount: 15000,
+    qtyMatch: false, priceMatch: true, overallStatus: "فرق جوهري", variance: -17500, variancePercent: -53.8
+  },
+]
+
+// دوال مساعدة
+export const getRequisitionStatusColor = (status: RequisitionStatus) => {
+  const map: Record<RequisitionStatus, string> = {
+    "مسودة": "bg-muted text-muted-foreground",
+    "بانتظار المراجعة": "bg-warning/15 text-warning border-warning/30",
+    "معتمد": "bg-success/15 text-success border-success/30",
+    "مرفوض": "bg-destructive/15 text-destructive border-destructive/30",
+    "محول لأمر شراء": "bg-primary/15 text-primary border-primary/30",
+  }
+  return map[status]
+}
+
+export const getPOStatusColor = (status: POStatus) => {
+  const map: Record<POStatus, string> = {
+    "مسودة": "bg-muted text-muted-foreground",
+    "صادر": "bg-primary/15 text-primary border-primary/30",
+    "مستلم جزئياً": "bg-warning/15 text-warning border-warning/30",
+    "مستلم بالكامل": "bg-success/15 text-success border-success/30",
+    "ملغي": "bg-destructive/15 text-destructive border-destructive/30",
+  }
+  return map[status]
+}
+
+export const getContractStatusColor = (status: ContractStatus) => {
+  const map: Record<ContractStatus, string> = {
+    "نشط": "bg-success/15 text-success border-success/30",
+    "منتهي": "bg-muted text-muted-foreground",
+    "قيد التجديد": "bg-warning/15 text-warning border-warning/30",
+    "ملغي": "bg-destructive/15 text-destructive border-destructive/30",
+  }
+  return map[status]
+}
+
+export const getMatchStatusColor = (status: string) => {
+  const map: Record<string, string> = {
+    "مطابق": "bg-success/15 text-success border-success/30",
+    "فرق في الكمية": "bg-warning/15 text-warning border-warning/30",
+    "فرق في السعر": "bg-destructive/15 text-destructive border-destructive/30",
+    "بانتظار الفاتورة": "bg-muted text-muted-foreground",
+    "فرق بسيط": "bg-warning/15 text-warning border-warning/30",
+    "فرق جوهري": "bg-destructive/15 text-destructive border-destructive/30",
+  }
+  return map[status] || "bg-muted text-muted-foreground"
+}
+
+export const getNCRStatusColor = (status: NCRStatus) => {
+  const map: Record<NCRStatus, string> = {
+    "مفتوح": "bg-destructive/15 text-destructive border-destructive/30",
+    "قيد المعالجة": "bg-warning/15 text-warning border-warning/30",
+    "مغلق": "bg-success/15 text-success border-success/30",
+  }
+  return map[status]
+}
+
+export const formatCurrency = (amount: number) => 
+  new Intl.NumberFormat("ar-SA", { style: "currency", currency: "SAR", maximumFractionDigits: 0 }).format(amount)
+
+export const formatDate = (date: string) => {
+  if (!date) return "—"
+  return new Intl.DateTimeFormat("ar-SA", { year: "numeric", month: "short", day: "numeric" }).format(new Date(date))
+}

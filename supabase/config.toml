@@ -1,0 +1,73 @@
+project_id = "zxhazkosirkxbmtbvtjg"
+
+[functions.ai-assistant]
+verify_jwt = false
+
+[functions.classification-ai]
+verify_jwt = false
+
+[functions.template-ai]
+verify_jwt = false
+
+[functions.forms-ai]
+verify_jwt = false
+
+[functions.workflow-ai]
+verify_jwt = false
+
+[functions.services-ai]
+verify_jwt = false
+
+[functions.events-ai]
+verify_jwt = false
+
+[functions.consumables-ai]
+verify_jwt = false
+
+[functions.custody-ai]
+verify_jwt = false
+
+[functions.energy-ai]
+verify_jwt = false
+
+[functions.inventory-ai]
+verify_jwt = false
+
+[functions.it-support-ai]
+verify_jwt = false
+
+[functions.satisfaction-ai]
+verify_jwt = false
+
+[functions.meetings-ai]
+verify_jwt = false
+
+[functions.academy-trips-ai]
+verify_jwt = false
+
+[functions.academy-attendance-ai]
+verify_jwt = false
+
+[functions.academy-review-ai]
+verify_jwt = false
+
+[functions.academy-invoices-ai]
+verify_jwt = false
+
+[functions.academy-tickets-ai]
+verify_jwt = false
+
+[functions.academy-meals-ai]
+verify_jwt = false
+
+[functions.procurement-ai]
+verify_jwt = false
+
+[functions.fixed-assets-ai]
+verify_jwt = false
+
+[functions.facilities-ai]
+verify_jwt = false
+
+[functions.prizes-ai]
+verify_jwt = false

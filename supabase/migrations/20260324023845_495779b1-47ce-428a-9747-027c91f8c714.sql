@@ -1,0 +1,1 @@
+ALTER TABLE public.it_support_tickets ADD COLUMN IF NOT EXISTS equipment_id UUID REFERENCES public.it_equipment(id) ON DELETE SET NULL;

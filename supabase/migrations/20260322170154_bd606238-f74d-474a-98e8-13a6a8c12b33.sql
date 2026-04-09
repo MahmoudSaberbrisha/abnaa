@@ -1,0 +1,1 @@
+ALTER TABLE public.it_equipment_requests ADD COLUMN IF NOT EXISTS linked_pr_id uuid REFERENCES public.purchase_requisitions(id) ON DELETE SET NULL;

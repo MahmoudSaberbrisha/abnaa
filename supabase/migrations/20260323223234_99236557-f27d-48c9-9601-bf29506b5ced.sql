@@ -1,0 +1,17 @@
+ALTER TABLE public.it_project_handovers 
+ADD COLUMN IF NOT EXISTS workflow_stage text DEFAULT 'draft',
+ADD COLUMN IF NOT EXISTS approved_by text,
+ADD COLUMN IF NOT EXISTS approved_date date,
+ADD COLUMN IF NOT EXISTS developer_company text,
+ADD COLUMN IF NOT EXISTS developer_delivery_date date,
+ADD COLUMN IF NOT EXISTS testing_date date,
+ADD COLUMN IF NOT EXISTS testing_result text,
+ADD COLUMN IF NOT EXISTS testing_notes text,
+ADD COLUMN IF NOT EXISTS training_date date,
+ADD COLUMN IF NOT EXISTS training_attendees jsonb DEFAULT '[]'::jsonb,
+ADD COLUMN IF NOT EXISTS evaluation_score integer,
+ADD COLUMN IF NOT EXISTS evaluation_notes text,
+ADD COLUMN IF NOT EXISTS evaluated_by text,
+ADD COLUMN IF NOT EXISTS closed_at timestamp with time zone,
+ADD COLUMN IF NOT EXISTS closed_by text,
+ADD COLUMN IF NOT EXISTS workflow_history jsonb DEFAULT '[]'::jsonb;

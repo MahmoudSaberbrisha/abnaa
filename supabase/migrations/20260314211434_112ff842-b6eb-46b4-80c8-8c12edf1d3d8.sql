@@ -1,0 +1,1 @@
+ALTER TABLE public.vehicle_movements ADD COLUMN transport_request_id uuid REFERENCES public.transport_requests(id) ON DELETE SET NULL;
